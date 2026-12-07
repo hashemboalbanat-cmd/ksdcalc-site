@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RarMagR1YkBUyx/LHKCGdGu72AsWAMjQjCaDO6IVa6k='; style-src 'sha256-CE0KFQGcQbboQZDaKO24RK8FbzRi7o1751ZrMHJnWyY='; img-src 'self' data:; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-U2VmkPuG9YVRgja617CGy9bPhv1/W7espoRAu4R0GXw='; style-src 'sha256-CE0KFQGcQbboQZDaKO24RK8FbzRi7o1751ZrMHJnWyY='; img-src 'self' data:; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="KSDcalc: the Kuwait Society of Dermatologists calculator. PASI, EASI, IHS4, VASI, SALT, UAS7, SCORTEN, RegiSCAR, DLQI and PHQ-9 on iPhone. Works offline and saves no patient data.">
@@ -251,11 +251,6 @@ const SCORES = [
     ref: 'Zuberbier T et al. Allergy 2022;77:734–66 (EAACI/GA²LEN/EuroGuiDerm/APAAACI urticaria guideline). Bands: Stull D et al. Br J Dermatol 2017;177:1093–101.',
   },
   {
-    id: 'dlqi', name: 'DLQI', full: 'Dermatology Life Quality Index', disease: 'Quality of life', type: 'quest', q: 'dlqi', decimals: 0,
-    how: 'Ten questions about the last week, each scored 0 to 3: Very much 3, A lot 2, A little 1, Not at all 0, Not relevant 0. Question 7: Yes = 3; if No, A lot 2, A little 1, Not at all 0. Add them (0–30). 0–1 no effect, 2–5 small effect, 6–10 moderate effect, 11–20 very large effect, 21–30 extremely large effect on the patient’s life. One unanswered question scores 0; with two or more unanswered the DLQI is not scored.',
-    ref: 'Finlay AY, Khan GK. Clin Exp Dermatol 1994;19:210–6. Bands: Hongbo Y et al. J Invest Dermatol 2005;125:659–64. © Dermatology Life Quality Index. AY Finlay, GK Khan, April 1992; copyright administered by Cardiff University.',
-  },
-  {
     id: 'phq2', name: 'PHQ-2', full: 'Patient Health Questionnaire-2', disease: 'Depression', type: 'quest', q: 'phq', n: 2, decimals: 0,
     how: 'The first two PHQ-9 questions, about the last 2 weeks, each 0 to 3: Not at all 0, Several days 1, More than half the days 2, Nearly every day 3. Add them (0–6). 3 or more is a positive screen: complete the PHQ-9.',
     ref: 'Kroenke K, Spitzer RL, Williams JBW. Med Care 2003;41:1284–92. PHQ: Drs Robert L. Spitzer, Janet B.W. Williams, Kurt Kroenke and colleagues, educational grant from Pfizer Inc.; no permission required to reproduce, translate, display or distribute.',
@@ -272,23 +267,6 @@ const DLQI_OPTS = [{ v: '3', l: 'Very much' }, { v: '2', l: 'A lot' }, { v: '1',
 const NR = { v: 'nr', l: 'Not relevant' };
 const PHQ_OPTS = [{ v: '0', l: 'Not at all' }, { v: '1', l: 'Several days' }, { v: '2', l: 'More than half the days' }, { v: '3', l: 'Nearly every day' }];
 const QUEST = {
-  dlqi: {
-    stem: 'The aim of this questionnaire is to measure how much your skin problem has affected your life OVER THE LAST WEEK.',
-    copyright: '© Dermatology Life Quality Index. AY Finlay, GK Khan, April 1992. This must not be copied without the permission of the authors. Copyright administered by Cardiff University.',
-    items: [
-      { id: 'q1', q: 'Over the last week, how itchy, sore, painful or stinging has your skin been?', opts: DLQI_OPTS },
-      { id: 'q2', q: 'Over the last week, how embarrassed or self conscious have you been because of your skin?', opts: DLQI_OPTS },
-      { id: 'q3', q: 'Over the last week, how much has your skin interfered with you going shopping or looking after your home or garden?', opts: [...DLQI_OPTS, NR] },
-      { id: 'q4', q: 'Over the last week, how much has your skin influenced the clothes you wear?', opts: [...DLQI_OPTS, NR] },
-      { id: 'q5', q: 'Over the last week, how much has your skin affected any social or leisure activities?', opts: [...DLQI_OPTS, NR] },
-      { id: 'q6', q: 'Over the last week, how much has your skin made it difficult for you to do any sport?', opts: [...DLQI_OPTS, NR] },
-      { id: 'q7', q: 'Over the last week, has your skin prevented you from working or studying?', opts: [{ v: 'yes', l: 'Yes' }, { v: 'no', l: 'No' }, NR],
-        follow: { id: 'q7b', when: 'no', q: 'If “No”, over the last week how much has your skin been a problem at work or studying?', opts: [{ v: '2', l: 'A lot' }, { v: '1', l: 'A little' }, { v: '0', l: 'Not at all' }] } },
-      { id: 'q8', q: 'Over the last week, how much has your skin created problems with your partner or any of your close friends or relatives?', opts: [...DLQI_OPTS, NR] },
-      { id: 'q9', q: 'Over the last week, how much has your skin caused any sexual difficulties?', opts: [...DLQI_OPTS, NR] },
-      { id: 'q10', q: 'Over the last week, how much of a problem has the treatment for your skin been, for example by making your home messy, or by taking up time?', opts: [...DLQI_OPTS, NR] },
-    ],
-  },
   phq: {
     stem: 'Over the last 2 weeks, how often have you been bothered by any of the following problems?',
     copyright: 'Developed by Drs. Robert L. Spitzer, Janet B.W. Williams, Kurt Kroenke and colleagues, with an educational grant from Pfizer Inc. No permission required to reproduce, translate, display or distribute.',
@@ -516,7 +494,7 @@ function bandUAS7(x) {
     ['Stevens–Johnson / TEN', ['SCORTEN'], 'Seven risk factors and the predicted mortality.', IC('<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M12 8v5"/><path d="M12 16.5v.01"/>')],
     ['Vitiligo', ['F-VASI', 'T-VASI'], 'Area by handprint and depigmentation level, for the face or the whole body.', 'th-vit'],
     ['Depression', ['PHQ-2', 'PHQ-9'], 'Screening questions, with a safety alert whenever question 9 is positive.', IC('<path d="M7 18a4 4 0 0 1-.5-8 5.500 5.500 0 0 1 10.600-1.500A4 4 0 0 1 17 18z"/>')],
-    ['Quality of life', ['DLQI'], 'The ten questions, worded as published, one at a time.', IC('<path d="M12 20s-7-4.400-7-10a4 4 0 0 1 7-2.600A4 4 0 0 1 19 10c0 5.600-7 10-7 10z"/>')],
+    ['Quality of life', ['DLQI'], 'The ten questions, worded as published, one at a time.', IC('<path d="M12 20s-7-4.400-7-10a4 4 0 0 1 7-2.600A4 4 0 0 1 19 10c0 5.600-7 10-7 10z"/>')],   /* DLQI:line */
   ];
   const ns = document.getElementById('nscores'); if (ns) ns.textContent = String(CARDS.reduce((n, c) => n + c[1].length, 0));
   const cards = document.getElementById('cards');
