@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JB5A8Wv/zHzE8HPx002q8f5Jws8f3LDxdQKlXJuyJbY='; style-src 'sha256-CE0KFQGcQbboQZDaKO24RK8FbzRi7o1751ZrMHJnWyY='; img-src 'self' data:; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8M35MQTXr+CjswCAd+3tyizdH0FewlBOF3Dj54x4lEM='; style-src 'sha256-CE0KFQGcQbboQZDaKO24RK8FbzRi7o1751ZrMHJnWyY='; img-src 'self' data:; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="KSDcalc: the Kuwait Society of Dermatologists calculator. PASI, EASI, IHS4, VASI, SALT, UAS7, SCORTEN, RegiSCAR, DLQI and PHQ-9 on iPhone. Works offline and saves no patient data.">
+<meta name="description" content="KSDcalc: the Kuwait Society of Dermatologists calculator. PASI, NAPSI, EASI, IHS4, VASI, SALT, UAS7, SCORTEN, RegiSCAR, DLQI and PHQ-9 on iPhone. Works offline and saves no patient data.">
 <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
 <title>KSDcalc: dermatology scores, offline</title>
@@ -27,7 +27,7 @@
   <div class="in"><div class="hcopy">
     <p class="eyebrow"><img src="assets/ksd-logo.png" alt="" width="28" height="28">Kuwait Society of Dermatologists</p>
     <h1>Skin scores,<br>in seconds.</h1>
-    <p class="lead">KSDcalc is the Society’s calculator for PASI, EASI, IHS4, VASI, SALT, UAS7 and more. It works at the bedside with no signal, and it saves nothing about the patient.</p>
+    <p class="lead">KSDcalc is the Society’s calculator for PASI, NAPSI, EASI, IHS4, VASI, SALT, UAS7 and more. It works at the bedside with no signal, and it saves nothing about the patient.</p>
     <div class="cta"><a class="btn" href="#try">Try PASI now</a><a class="btn ghost" href="#scores">See all calculators</a></div>
     <ul class="facts" aria-label="At a glance"><li><b id="nscores">13</b>scores</li><li><b>0</b>data saved</li><li><b>100%</b>offline</li></ul>
   </div></div>
@@ -118,6 +118,20 @@ const SCORES = [
     baseline: [50, 75, 90, 100],
     how: 'Each region: (redness + thickness + scale) × area score × region weight. Weights: head 0.1, arms 0.2, trunk 0.3, legs 0.4. Add the four regions (0–72). 10 or less is mild, above 10 moderate–severe. Example: trunk 2 + 2 + 2 = 6, area score 2: 6 × 2 × 0.3 = 3.6.',
     ref: 'Fredriksson T, Pettersson U. Severe psoriasis — oral therapy with a new retinoid. Dermatologica 1978;157:238–44.',
+  },
+  {
+    id: 'napsi', name: 'NAPSI', full: 'Nail Psoriasis Severity Index', disease: 'Psoriasis', type: 'napsi', decimals: 0,
+    /* hands and feet as seen from above (design/gpt-image/v5/D.webp): left hand, right hand, right foot, left foot */
+    groups: [
+      { id: 'lh', label: 'Left hand', nails: [['l5', 'Left little'], ['l4', 'Left ring'], ['l3', 'Left middle'], ['l2', 'Left index'], ['l1', 'Left thumb']] },
+      { id: 'rh', label: 'Right hand', nails: [['r1', 'Right thumb'], ['r2', 'Right index'], ['r3', 'Right middle'], ['r4', 'Right ring'], ['r5', 'Right little']] },
+      { id: 'rf', label: 'Right foot', toe: true, nails: [['rt5', 'Right little toe'], ['rt4', 'Right 4th toe'], ['rt3', 'Right 3rd toe'], ['rt2', 'Right 2nd toe'], ['rt1', 'Right big toe']] },
+      { id: 'lf', label: 'Left foot', toe: true, nails: [['lt1', 'Left big toe'], ['lt2', 'Left 2nd toe'], ['lt3', 'Left 3rd toe'], ['lt4', 'Left 4th toe'], ['lt5', 'Left little toe']] },
+    ],
+    matrix: [{ id: 'pit', label: 'Pitting' }, { id: 'leu', label: 'Leukonychia' }, { id: 'red', label: 'Red spots in the lunula' }, { id: 'cru', label: 'Crumbling' }],
+    bed: [{ id: 'ony', label: 'Onycholysis' }, { id: 'spl', label: 'Splinter haemorrhages' }, { id: 'oil', label: 'Oil drop (salmon patch)' }, { id: 'hyp', label: 'Subungual hyperkeratosis' }],
+    how: 'Divide each nail into 4 quarters. Matrix: the number of quarters with any pitting, leukonychia, red spots in the lunula or crumbling (0–4). Nail bed: the number of quarters with any onycholysis, splinter haemorrhages, oil drop (salmon patch) or subungual hyperkeratosis (0–4). Each nail scores 0–8. Add the fingernails (0–80), or fingernails and toenails (0–160).',
+    ref: 'Rich P, Scher RK. Nail Psoriasis Severity Index: a useful tool for evaluation of nail psoriasis. J Am Acad Dermatol 2003;49:206–12.',
   },
   {
     id: 'easi', name: 'EASI', full: 'Eczema Area and Severity Index', disease: 'Atopic dermatitis',
@@ -458,6 +472,16 @@ function bandRegiSCAR(x) {
   if (x <= 3) return { label: 'possible DRESS', level: 1 };
   if (x <= 5) return { label: 'probable DRESS', level: 2 };
   return { label: 'definite DRESS', level: 3 };
+}
+
+
+/** NAPSI: nails = { id: { m: 0–4, b: 0–4 } } (matrix and nail bed quarters). Nails not entered count as 0.
+    ids: the nails that count (10 fingernails, or 20 with the toenails). No validated severity bands. */
+const napsiNail = (n) => (n ? (n.m || 0) + (n.b || 0) : 0);
+function calcNAPSI(nails, ids) {
+  let total = 0, done = 0;
+  for (const id of ids) { const n = nails[id]; total += napsiNail(n); if (n && n.m != null && n.b != null) done++; }
+  return { total, done, max: ids.length * 8 };
 }
 
 /** UAS7: days = 7 × { w: 0–3, i: 0–3 }. A day counts once both are recorded; scored only when all 7 days are complete. */
